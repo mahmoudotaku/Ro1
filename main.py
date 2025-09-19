@@ -1,5 +1,5 @@
-from fastapi import FastAPI, Request, Query
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import FastAPI, Request, Query, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import yt_dlp
@@ -95,7 +95,7 @@ def cleanup_downloads():
     except Exception as e:
         return {"error": f"Cleanup failed: {str(e)}"}
 
-@app.get("/robots.txt", response_class=HTMLResponse)
+@app.get("/robots.txt", response_class=PlainTextResponse)
 def robots_txt(request: Request):
     """Serve robots.txt for SEO"""
     domain = request.headers.get("host", "localhost:5000")
@@ -113,7 +113,7 @@ Disallow: /downloads/
 Sitemap: https://{domain}/sitemap.xml"""
     return robots_content
 
-@app.get("/sitemap.xml", response_class=HTMLResponse)
+@app.get("/sitemap.xml")
 def sitemap_xml(request: Request):
     """Serve sitemap.xml for SEO"""
     domain = request.headers.get("host", "localhost:5000")
@@ -128,7 +128,7 @@ def sitemap_xml(request: Request):
     <xhtml:link rel="alternate" hreflang="ar" href="https://{domain}/" />
   </url>
 </urlset>"""
-    return sitemap_content
+    return Response(content=sitemap_content, media_type="application/xml")
 
 @app.get("/health")
 def health_check():
